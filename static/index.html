@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PawCare</title>
+</head>
+<body>
+  <h1>PawCare – Pet Clinic System</h1>
+  <p id="message"></p>
+
+  <h2>Pets</h2>
+  <input type="hidden" id="pet-id">
+  <input id="pet-name" placeholder="Pet name">
+  <input id="pet-species" placeholder="Species (e.g. Dog)">
+  <input id="owner-name" placeholder="Owner name">
+  <input id="owner-phone" placeholder="Owner phone">
+  <button id="save-pet">Save Pet</button>
+  <button id="clear-pet">Clear</button>
+
+  <p>
+    <input id="search" placeholder="Search by pet or owner name">
+    <button id="search-btn">Search</button>
+  </p>
+
+  <table border="1">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Species</th><th>Owner</th><th>Phone</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="pets-table"></tbody>
+  </table>
+
+  <h2>Appointments</h2>
+  <select id="appt-pet"></select>
+  <input id="appt-date" type="date">
+  <input id="appt-time" type="time">
+  <input id="appt-reason" placeholder="Reason (e.g. Vaccination)">
+  <button id="save-appt">Book Appointment</button>
+
+  <table border="1">
+    <thead>
+      <tr><th>ID</th><th>Pet</th><th>Date</th><th>Time</th><th>Reason</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="appts-table"></tbody>
+  </table>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
