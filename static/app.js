@@ -51,6 +51,9 @@ async function loadPets() {
     option.textContent = `${pet.name} (${pet.owner_name})`;
     select.appendChild(option);
   });
+
+  // Change (a): use the same pet list for the vaccination dropdown
+  document.getElementById("vacc-pet").innerHTML = select.innerHTML;
 }
 
 function fillPetForm(pet) {
@@ -96,6 +99,7 @@ async function deletePet(id) {
     showMessage("Pet deleted");
     loadPets();
     loadAppointments();
+    loadVaccinations();   // Change (b): the pet's vaccinations are deleted too
   } catch (err) {
     showMessage(err.message, true);
   }
@@ -146,12 +150,64 @@ async function deleteAppointment(id) {
   }
 }
 
+// ---------- VACCINATIONS ----------   (Change (c))
+
+async function loadVaccinations() {
+  const vaccs = await callApi(`${API}/vaccinations`);
+  const table = document.getElementById("vaccs-table");
+  table.innerHTML = "";
+
+  vaccs.forEach((v) => {
+    const row = table.insertRow();
+    [v.id, v.pet_name, v.vaccine, v.date_given, v.next_due].forEach((value) => {
+      row.insertCell().textContent = value;
+    });
+    const statusCell = row.insertCell();
+    statusCell.textContent = v.status;
+    if (v.status === "Overdue") statusCell.style.color = "red";
+    if (v.status === "Due Soon") statusCell.style.color = "orange";
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => deleteVaccination(v.id);
+    row.insertCell().appendChild(deleteBtn);
+  });
+}
+
+async function saveVaccination() {
+  const vacc = {
+    pet_id: document.getElementById("vacc-pet").value,
+    vaccine: document.getElementById("vacc-name").value,
+    date_given: document.getElementById("vacc-date").value,
+    interval_days: document.getElementById("vacc-interval").value,
+  };
+  try {
+    const result = await callApi(`${API}/vaccinations`, "POST", vacc);
+    showMessage(`Vaccination added. Next due: ${result.next_due}`);
+    loadVaccinations();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+async function deleteVaccination(id) {
+  try {
+    await callApi(`${API}/vaccinations/${id}`, "DELETE");
+    showMessage("Vaccination deleted");
+    loadVaccinations();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
 // ---------- START ----------
 
 document.getElementById("save-pet").onclick = savePet;
 document.getElementById("clear-pet").onclick = clearPetForm;
 document.getElementById("search-btn").onclick = loadPets;
 document.getElementById("save-appt").onclick = saveAppointment;
+document.getElementById("save-vacc").onclick = saveVaccination;   // Change (d)
 
 loadPets();
 loadAppointments();
+loadVaccinations();                                                // Change (d)

@@ -30,6 +30,14 @@ def init_db():
             reason TEXT,
             UNIQUE(date, time)
         );
+                CREATE TABLE IF NOT EXISTS vaccinations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
+            vaccine TEXT NOT NULL,
+            date_given TEXT NOT NULL,
+            interval_days INTEGER NOT NULL,
+            next_due TEXT NOT NULL
+        );
     """)
     conn.commit()
     conn.close()
@@ -215,6 +223,89 @@ def delete_appointment(appt_id):
         return jsonify({"error": "Appointment not found"}), 404
     return jsonify({"message": "Appointment deleted"})
 
+from datetime import date, timedelta
+
+
+def vaccination_status(next_due, today=None):
+    """Return Overdue, Due Soon (within 30 days) or Up to date."""
+    today = today or date.today()
+    due = datetime.strptime(next_due, "%Y-%m-%d").date()
+    if due < today:
+        return "Overdue"
+    if due <= today + timedelta(days=30):
+        return "Due Soon"
+    return "Up to date"
+
+
+def validate_vaccination(data):
+    """Return an error message, or None if the data is valid."""
+    for field in ["pet_id", "vaccine", "date_given", "interval_days"]:
+        if not str(data.get(field, "")).strip():
+            return f"{field} is required"
+    try:
+        given = datetime.strptime(data["date_given"], "%Y-%m-%d").date()
+    except ValueError:
+        return "date_given must be in YYYY-MM-DD format"
+    if given > date.today():
+        return "date_given cannot be in the future"
+    try:
+        days = int(data["interval_days"])
+    except (TypeError, ValueError):
+        return "interval_days must be a whole number"
+    if days <= 0:
+        return "interval_days must be greater than 0"
+    return None
+
+
+# READ all vaccinations, with status, soonest due first
+@app.route("/api/vaccinations", methods=["GET"])
+def list_vaccinations():
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT v.*, p.name AS pet_name
+        FROM vaccinations v JOIN pets p ON v.pet_id = p.id
+        ORDER BY v.next_due
+    """).fetchall()
+    conn.close()
+    return jsonify([{**dict(r), "status": vaccination_status(r["next_due"])} for r in rows])
+
+
+# CREATE a vaccination and calculate the next due date
+@app.route("/api/vaccinations", methods=["POST"])
+def create_vaccination():
+    data = request.get_json() or {}
+    error = validate_vaccination(data)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = get_db()
+    pet = conn.execute("SELECT id FROM pets WHERE id = ?", (data["pet_id"],)).fetchone()
+    if pet is None:
+        conn.close()
+        return jsonify({"error": "Pet not found"}), 404
+    given = datetime.strptime(data["date_given"], "%Y-%m-%d").date()
+    next_due = (given + timedelta(days=int(data["interval_days"]))).isoformat()
+    cur = conn.execute(
+        "INSERT INTO vaccinations (pet_id, vaccine, date_given, interval_days, next_due) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (data["pet_id"], data["vaccine"], data["date_given"], int(data["interval_days"]), next_due),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"id": new_id, **data, "next_due": next_due,
+                    "status": vaccination_status(next_due)}), 201
+
+
+# DELETE a vaccination
+@app.route("/api/vaccinations/<int:vacc_id>", methods=["DELETE"])
+def delete_vaccination(vacc_id):
+    conn = get_db()
+    cur = conn.execute("DELETE FROM vaccinations WHERE id = ?", (vacc_id,))
+    conn.commit()
+    conn.close()
+    if cur.rowcount == 0:
+        return jsonify({"error": "Vaccination not found"}), 404
+    return jsonify({"message": "Vaccination deleted"})
 
 if __name__ == "__main__":
     init_db()

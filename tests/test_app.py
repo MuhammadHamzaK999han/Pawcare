@@ -5,7 +5,7 @@ import pytest
 
 # Let the tests import app.py from the parent folder
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from app import app, init_db
+from app import app, init_db, vaccination_status
 
 PET = {"name": "Bruno", "species": "Dog", "owner_name": "Sara", "owner_phone": "0851234567"}
 
@@ -103,6 +103,28 @@ def test_delete_appointment(client):
     assert client.delete(f"/api/appointments/{appt_id}").status_code == 200
     assert client.get("/api/appointments").get_json() == []
 
+# ---------- Unit tests: Vaccinations ----------
+
+def test_create_vaccination_calculates_next_due(client):
+    pet_id = add_pet(client)
+    vacc = {"pet_id": pet_id, "vaccine": "Rabies", "date_given": "2026-01-01", "interval_days": 365}
+    response = client.post("/api/vaccinations", json=vacc)
+    assert response.status_code == 201
+    assert response.get_json()["next_due"] == "2027-01-01"
+
+
+def test_vaccination_status():
+    from datetime import date
+    today = date(2026, 12, 13)
+    assert vaccination_status("2026-12-01", today) == "Overdue"
+    assert vaccination_status("2026-12-20", today) == "Due Soon"
+    assert vaccination_status("2027-06-01", today) == "Up to date"
+
+
+def test_future_vaccination_date_is_rejected(client):
+    pet_id = add_pet(client)
+    vacc = {"pet_id": pet_id, "vaccine": "Rabies", "date_given": "2099-01-01", "interval_days": 365}
+    assert client.post("/api/vaccinations", json=vacc).status_code == 400
 
 # ---------- Integration test: frontend + backend ----------
 

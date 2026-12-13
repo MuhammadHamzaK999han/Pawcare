@@ -43,6 +43,20 @@
     <tbody id="appts-table"></tbody>
   </table>
 
+    <h2>Vaccinations</h2>
+  <select id="vacc-pet"></select>
+  <input id="vacc-name" placeholder="Vaccine (e.g. Rabies)">
+  <label>Date given <input id="vacc-date" type="date"></label>
+  <input id="vacc-interval" type="number" placeholder="Interval in days (e.g. 365)">
+  <button id="save-vacc">Add Vaccination</button>
+
+  <table border="1">
+    <thead>
+      <tr><th>ID</th><th>Pet</th><th>Vaccine</th><th>Date given</th><th>Next due</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="vaccs-table"></tbody>
+  </table>
+  
   <script src="/static/app.js"></script>
 </body>
 </html>
