@@ -1,32 +1,149 @@
-# Attributions and Acknowledgement of Assistance
+# PawCare – Appointment Information System for Village Vets
 
-All resources and assistance used in this project are listed below, as required by the assignment brief.
+PawCare is a proof-of-concept information system for a veterinary clinic. It is a simplified version of the online booking system used by **Village Vets**, an Irish veterinary group. It is built with a **Python Flask REST API**, an **SQLite** database and a **JavaScript frontend** that calls the API with `fetch()` (no post-and-refresh).
 
-## Generative AI
-**Tool:** Claude (Anthropic)
+Module: B9IS123 Programming for Information Systems – Dublin Business School
 
-**Used for:**
-- Planning the project structure (Flask REST API, SQLite database, JavaScript frontend using fetch)
-- Code examples for the pets and appointments API, including validation and the double-booking check
-- Code examples for the vaccinations feature (next due date calculation and Overdue / Due Soon / Up to date status) and its tests
-- Code examples for the JavaScript frontend (fetch API calls and DOM updates)
-- Designing the unit tests and the integration test
-- Drafting the README documentation
-- Step-by-step guidance on Git and GitHub commands
+---
 
-All code was typed, run, tested, understood and committed step by step by me.
+## 1. Chosen Organisation
 
-## Human Assistance
-- None
+**Village Vets** is a family-owned Irish veterinary group, founded in 1980, with clinics across Dublin, Meath and other counties (for example Stillorgan, Dundrum, Bray, Ashbourne and Dunshaughlin).
 
-## Libraries and Frameworks
+**Why this organisation:** Village Vets already lets pet owners book appointments online through Vetstoria, an online booking platform that syncs with the clinic's management system. This makes it a good real-world model for a small appointment information system. PawCare uses **simulated data only**, not real Village Vets data.
+
+---
+
+## 2. Requirements of the Full Information System
+
+### 2.1 Users
+| User | What they can do |
+|---|---|
+| Clinic staff (receptionist) | Register pets and owners, book, change and cancel appointments, search records |
+| Vet | View appointments and pet records, add visit notes and vaccinations |
+| Administrator | Manage staff accounts, clinic opening hours and reports |
+| Pet owner (future) | Book appointments online and receive reminders |
+
+### 2.2 Data Requirements
+| Entity | Main fields |
+|---|---|
+| Pet | id, name, species, owner name, owner phone |
+| Appointment | id, pet id, date, time, reason |
+| Vaccination | id, pet id, vaccine, date given, interval (days), next due date |
+| Visit record (future) | id, pet id, date, notes, treatment |
+| User (future) | id, username, password hash, role |
+
+Relationship: one pet can have many appointments (one-to-many, linked by `pet_id`).
+
+### 2.3 Functional Requirements
+- **CRUD** for pets and appointments
+- **Search** pets by pet name or owner name
+- **Sorting**: pets by name, appointments by date and time
+- **Validation**: required fields, phone number must be digits, date `YYYY-MM-DD`, time `HH:MM`
+- **Integrity**: no double booking of a time slot; deleting a pet also deletes its appointments; an appointment must belong to an existing pet
+- **Reporting (future)**: monthly appointments, vaccinations due soon or overdue
+- **Security (future)**: staff login with roles
+
+### 2.4 Proof of Concept Scope
+| Requirement | Status |
+|---|---|
+| Pets CRUD | ✅ Implemented |
+| Appointments CRUD (API) | ✅ Implemented |
+| Search and sorting | ✅ Implemented |
+| Validation and error messages | ✅ Implemented |
+| Double-booking prevention | ✅ Implemented |
+| Cascade delete (data integrity) | ✅ Implemented |
+| Unit and integration tests | ✅ Implemented |
+| Vaccinations with automatic next due date and Overdue / Due Soon / Up to date status | ✅ Implemented |
+| Visit records, login, monthly reports | Future work |
+
+---
+
+## 3. Architecture
+
+```
+Browser (index.html + app.js)
+        │  fetch() – JSON
+        ▼
+Flask REST API (app.py)
+        │  SQL (parameterised queries)
+        ▼
+SQLite database (pawcare.db)
+```
+
+- The frontend is a single HTML page. JavaScript sends requests with `fetch()` and updates the DOM (tables and messages) **without reloading the page**.
+- The backend returns **JSON only**. It does not use server-side templates.
+- SQL queries use `?` placeholders to prevent SQL injection.
+- The frontend uses `textContent` to display data, so user input is not run as HTML.
+
+---
+
+## 4. API Endpoints
+
+| Method | Endpoint | Purpose | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/pets?search=` | List or search pets | 200 | – |
+| GET | `/api/pets/<id>` | Get one pet | 200 | 404 |
+| POST | `/api/pets` | Create a pet | 201 | 400 |
+| PUT | `/api/pets/<id>` | Update a pet | 200 | 400, 404 |
+| DELETE | `/api/pets/<id>` | Delete a pet and its appointments | 200 | 404 |
+| GET | `/api/appointments` | List appointments with pet names | 200 | – |
+| POST | `/api/appointments` | Book an appointment | 201 | 400, 404, 409 (slot already booked) |
+| PUT | `/api/appointments/<id>` | Update an appointment | 200 | 400, 404, 409 |
+| DELETE | `/api/appointments/<id>` | Cancel an appointment | 200 | 404 |
+| GET | `/api/vaccinations` | List vaccinations with status, soonest due first | 200 | – |
+| POST | `/api/vaccinations` | Add a vaccination and calculate the next due date | 201 | 400, 404 |
+| DELETE | `/api/vaccinations/<id>` | Delete a vaccination | 200 | 404 |
+---
+
+## 5. How to Run
+
+```
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+Then open **http://localhost:5000** in a browser.
+
+---
+
+## 6. Testing
+
+Run all tests with:
+```
+pytest -v
+```
+
+**Unit tests (14):** create, read, search, update and delete pets; validation of name and phone; create and delete appointments; double-booking rejection; invalid date rejection; vaccination next due date calculation; vaccination status (Overdue, Due Soon, Up to date); future vaccination date rejection.
+
+**Integration test (1):** `test_frontend_and_backend_work_together` checks that the backend serves the frontend page and its JavaScript, then runs the same API calls the frontend makes (add a pet, book an appointment, list appointments) and checks the joined result.
+
+Result: **15 passed**.
+
+Each test uses a new temporary database, so real data is not affected.
+
+---
+
+
+## 7. Future Improvements
+- Visit history with notes and treatment
+- Staff login with roles
+- Public holidays API warning when booking
+- Monthly reports
+- Deployment to Azure
+
+---
+
+## 8. Attributions
+
 | Resource | How it was used | Licence |
 |---|---|---|
-| Flask – https://flask.palletsprojects.com | Web framework for the REST API | BSD-3-Clause |
-| pytest – https://pytest.org | Unit and integration testing | MIT |
-| SQLite (Python built-in sqlite3 module) | Database | Public domain / PSF |
+| Flask (Pallets) | Web framework for the REST API | BSD-3-Clause |
+| pytest | Unit and integration testing | MIT |
+| SQLite / Python `sqlite3` | Database | Public domain / PSF |
+| MDN Web Docs | Reference for `fetch()` and DOM methods | – |
+| Vetstoria customer story and Village Vets website | Information about the chosen organisation | – |
+| Claude (Anthropic, GenAI) | Assistance with project structure, code examples and explanations, test design and documentation. All code was typed, run, tested and committed by me. | – |
 
-## References
-- MDN Web Docs – Fetch API and DOM methods: https://developer.mozilla.org
-- Village Vets (chosen organisation): https://www.villagevets.ie
-- Vetstoria – How Village Vets scaled online booking across 35 locations: https://www.vetstoria.com/customer-stories/how-village-vets-scaled-online-booking-adoption-across-35-locations/
+Full details of AI assistance are in `ATTRIBUTIONS.md`.
