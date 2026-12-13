@@ -1,3 +1,24 @@
+# Assignment Cover Sheet
+
+**Dublin Business School**
+
+| | |
+|---|---|
+| **Student Name and Number (as per student card):** | Muhammad Hamza Khan – [Student Number] |
+| **Programme:** | [Programme name] |
+| **Lecturer Name:** | [Lecturer Name] |
+| **Module/Subject Title:** | B9IS123 Programming for Information Systems |
+| **Assignment Title:** | PawCare – Information System Proof of Concept for Village Vets |
+
+**By submitting this assignment, I am confirming that:**
+- This assignment is all my own work;
+- Any sources used have been referenced;
+- I have followed the Generative AI instructions/scale set out in the Assignment Brief;
+- I have read the College rules regarding academic integrity in the QAH Part B Section 3, and the Generative AI Guidelines, and understand that penalties will be applied accordingly if work is found not to be my/our own;
+- I understand that all work submitted may be code-matched to show any similarities with other work.
+
+---
+
 # PawCare – Appointment Information System for Village Vets
 
 PawCare is a proof-of-concept information system for a veterinary clinic. It is a simplified version of the online booking system used by **Village Vets**, an Irish veterinary group. It is built with a **Python Flask REST API**, an **SQLite** database and a **JavaScript frontend** that calls the API with `fetch()` (no post-and-refresh).
@@ -33,15 +54,15 @@ Module: B9IS123 Programming for Information Systems – Dublin Business School
 | Visit record (future) | id, pet id, date, notes, treatment |
 | User (future) | id, username, password hash, role |
 
-Relationship: one pet can have many appointments (one-to-many, linked by `pet_id`).
+Relationships: one pet can have many appointments and many vaccinations (one-to-many, linked by `pet_id`).
 
 ### 2.3 Functional Requirements
-- **CRUD** for pets and appointments
+- **CRUD** for pets and appointments; create, read and delete for vaccinations
 - **Search** pets by pet name or owner name
-- **Sorting**: pets by name, appointments by date and time
-- **Validation**: required fields, phone number must be digits, date `YYYY-MM-DD`, time `HH:MM`
-- **Integrity**: no double booking of a time slot; deleting a pet also deletes its appointments; an appointment must belong to an existing pet
-- **Reporting (future)**: monthly appointments, vaccinations due soon or overdue
+- **Sorting**: pets by name, appointments by date and time, vaccinations by next due date
+- **Validation**: required fields, phone number must be digits, date `YYYY-MM-DD`, time `HH:MM`, vaccination date not in the future, interval greater than 0
+- **Integrity**: no double booking of a time slot; deleting a pet also deletes its appointments and vaccinations; appointments and vaccinations must belong to an existing pet
+- **Reporting**: vaccinations shown as Overdue, Due Soon or Up to date; monthly appointment reports (future)
 - **Security (future)**: staff login with roles
 
 ### 2.4 Proof of Concept Scope
@@ -86,7 +107,7 @@ SQLite database (pawcare.db)
 | GET | `/api/pets/<id>` | Get one pet | 200 | 404 |
 | POST | `/api/pets` | Create a pet | 201 | 400 |
 | PUT | `/api/pets/<id>` | Update a pet | 200 | 400, 404 |
-| DELETE | `/api/pets/<id>` | Delete a pet and its appointments | 200 | 404 |
+| DELETE | `/api/pets/<id>` | Delete a pet and its appointments and vaccinations | 200 | 404 |
 | GET | `/api/appointments` | List appointments with pet names | 200 | – |
 | POST | `/api/appointments` | Book an appointment | 201 | 400, 404, 409 (slot already booked) |
 | PUT | `/api/appointments/<id>` | Update an appointment | 200 | 400, 404, 409 |
@@ -94,6 +115,7 @@ SQLite database (pawcare.db)
 | GET | `/api/vaccinations` | List vaccinations with status, soonest due first | 200 | – |
 | POST | `/api/vaccinations` | Add a vaccination and calculate the next due date | 201 | 400, 404 |
 | DELETE | `/api/vaccinations/<id>` | Delete a vaccination | 200 | 404 |
+
 ---
 
 ## 5. How to Run
@@ -124,7 +146,6 @@ Result: **15 passed**.
 Each test uses a new temporary database, so real data is not affected.
 
 ---
-
 
 ## 7. Future Improvements
 - Visit history with notes and treatment
