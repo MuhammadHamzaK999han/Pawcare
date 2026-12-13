@@ -29,7 +29,7 @@ Module: B9IS123 Programming for Information Systems – Dublin Business School
 |---|---|
 | Pet | id, name, species, owner name, owner phone |
 | Appointment | id, pet id, date, time, reason |
-| Vaccination (future) | id, pet id, vaccine, date given, next due date |
+| Vaccination | id, pet id, vaccine, date given, interval (days), next due date |
 | Visit record (future) | id, pet id, date, notes, treatment |
 | User (future) | id, username, password hash, role |
 
@@ -54,7 +54,8 @@ Relationship: one pet can have many appointments (one-to-many, linked by `pet_id
 | Double-booking prevention | ✅ Implemented |
 | Cascade delete (data integrity) | ✅ Implemented |
 | Unit and integration tests | ✅ Implemented |
-| Vaccinations, visit records, login, reports | Future work |
+| Vaccinations with automatic next due date and Overdue / Due Soon / Up to date status | ✅ Implemented |
+| Visit records, login, monthly reports | Future work |
 
 ---
 
@@ -90,7 +91,9 @@ SQLite database (pawcare.db)
 | POST | `/api/appointments` | Book an appointment | 201 | 400, 404, 409 (slot already booked) |
 | PUT | `/api/appointments/<id>` | Update an appointment | 200 | 400, 404, 409 |
 | DELETE | `/api/appointments/<id>` | Cancel an appointment | 200 | 404 |
-
+| GET | `/api/vaccinations` | List vaccinations with status, soonest due first | 200 | – |
+| POST | `/api/vaccinations` | Add a vaccination and calculate the next due date | 201 | 400, 404 |
+| DELETE | `/api/vaccinations/<id>` | Delete a vaccination | 200 | 404 |
 ---
 
 ## 5. How to Run
@@ -112,18 +115,18 @@ Run all tests with:
 pytest -v
 ```
 
-**Unit tests (11):** create, read, search, update and delete pets; validation of name and phone; create and delete appointments; double-booking rejection; invalid date rejection.
+**Unit tests (14):** create, read, search, update and delete pets; validation of name and phone; create and delete appointments; double-booking rejection; invalid date rejection; vaccination next due date calculation; vaccination status (Overdue, Due Soon, Up to date); future vaccination date rejection.
 
 **Integration test (1):** `test_frontend_and_backend_work_together` checks that the backend serves the frontend page and its JavaScript, then runs the same API calls the frontend makes (add a pet, book an appointment, list appointments) and checks the joined result.
 
-Result: **12 passed**.
+Result: **15 passed**.
 
 Each test uses a new temporary database, so real data is not affected.
 
 ---
 
+
 ## 7. Future Improvements
-- Vaccination records with automatic next due date and Due Soon / Overdue lists
 - Visit history with notes and treatment
 - Staff login with roles
 - Public holidays API warning when booking
