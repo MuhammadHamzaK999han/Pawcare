@@ -16,6 +16,24 @@ All resources and assistance used in this project are listed below, as required 
 
 All code was typed, run, tested, understood and committed step by step by me.
 
+## My Own Work
+I carried out the following steps myself, one at a time:
+- Chose the organisation (Village Vets) and defined the requirements of the system
+- Set up the project on my laptop: created the project folder, the Python virtual
+  environment (venv) and installed Flask and pytest
+- Created the folder structure (static/, tests/) and all project files
+- Added the code to each file step by step (backend, frontend, tests), using the
+  GenAI examples listed above as a guide
+- Ran the app after each step and checked every feature in the browser
+  (add, edit, search and delete pets; book and cancel appointments; add vaccinations)
+- Ran the tests with pytest and confirmed that all 15 tests pass
+- Found and fixed problems during development (for example, a file created in the
+  wrong folder, and restoring the README after an accidental overwrite)
+- Made the Git commits and pushed them to GitHub, one commit for each feature
+- Added the cover sheet and completed the README documentation
+- Set the project up again on a second computer (installed Python, created a new
+  venv, installed requirements and ran the app)
+
 ## Human Assistance
 - None
 
