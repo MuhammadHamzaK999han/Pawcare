@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Student Name and Number (as per student card):** | Muhammad Hamza Khan – [20099367] |
+| **Student Name and Number (as per student card):** | Muhammad Hamza Khan – 20099367 |
 | **Programme:** |  MSc in Information Systems and Computing  |
 | **Lecturer Name:** |  Paul Laird |
 | **Module/Subject Title:** | B9IS123 Programming for Information Systems |
