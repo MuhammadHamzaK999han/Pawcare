@@ -165,6 +165,6 @@ Each test uses a new temporary database, so real data is not affected.
 | SQLite / Python `sqlite3` | Database | Public domain / PSF |
 | MDN Web Docs | Reference for `fetch()` and DOM methods | – |
 | Vetstoria customer story and Village Vets website | Information about the chosen organisation | – |
-| Claude (Anthropic, GenAI) | Assistance with project structure, code examples and explanations, test design and documentation. All code was typed, run, tested and committed by me. | – |
+| Claude (Anthropic, GenAI) | Assistance with project structure, code examples and explanations, test design and documentation. All code was added, run, tested, understood and committed step by step by me.  | – |
 
 Full details of AI assistance are in `ATTRIBUTIONS.md`.
