@@ -31,8 +31,7 @@ I carried out the following steps myself, one at a time:
   wrong folder, and restoring the README after an accidental overwrite)
 - Made the Git commits and pushed them to GitHub, one commit for each feature
 - Added the cover sheet and completed the README documentation
-- Set the project up again on a second computer (installed Python, created a new
-  venv, installed requirements and ran the app)
+
 
 ## Human Assistance
 - None
